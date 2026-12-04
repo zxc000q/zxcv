@@ -5,7 +5,8 @@
 # Переменные (необязательно):
 #   XRAY_VERSION=v26.5.9   SNI_SCRIPT_URL=...   CLIENTS=1   FALLBACK_SNI=github.com
 #   PANEL_PORT / PANEL_BASE / PANEL_USER / PANEL_PASS  (если меняли настройки панели)
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "!! ОШИБКА: строка $LINENO: $BASH_COMMAND" >&2' ERR
 
 XRAY_VERSION="${XRAY_VERSION:-v26.5.9}"
 SNI_SCRIPT_URL="${SNI_SCRIPT_URL:-}"
@@ -135,7 +136,7 @@ systemctl stop x-ui
 [ -f "$XDIR/$BIN" ] && cp "$XDIR/$BIN" "$XDIR/$BIN.backup"
 install -m 755 "$WORK/xray" "$XDIR/$BIN"
 systemctl start x-ui
-"$XDIR/$BIN" version | head -n1
+"$XDIR/$BIN" version | head -n1 || true
 ln -sf "$XDIR/$BIN" /usr/local/bin/xray
 
 echo "==> Поиск лучшего SNI (несколько минут)"
